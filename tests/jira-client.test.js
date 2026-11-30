@@ -428,6 +428,35 @@ describe('JiraClient', () => {
       expect(result).toBe(true);
     });
 
+    test('getTransitions should return the transitions array', async () => {
+      const transitions = [{ id: '21', name: 'Start Progress', to: { name: 'In Progress' } }];
+      client.clientV3.request.mockResolvedValue({ data: { expand: 'transitions', transitions } });
+
+      const result = await client.getTransitions('TEST-1');
+
+      expect(client.clientV3.request).toHaveBeenCalledWith({ method: 'get', url: '/issue/TEST-1/transitions' });
+      expect(result).toEqual(transitions);
+    });
+
+    test('getTransitions should return an empty array when none are present', async () => {
+      client.clientV3.request.mockResolvedValue({ data: {} });
+
+      await expect(client.getTransitions('TEST-1')).resolves.toEqual([]);
+    });
+
+    test('transitionIssue should POST the transition id', async () => {
+      client.clientV3.request.mockResolvedValue({ status: 204, data: '' });
+
+      const result = await client.transitionIssue('TEST-1', 21);
+
+      expect(client.clientV3.request).toHaveBeenCalledWith({
+        method: 'post',
+        url: '/issue/TEST-1/transitions',
+        data: { transition: { id: '21' } }
+      });
+      expect(result).toBe(true);
+    });
+
     test('getRemoteLinks should make correct API call', async () => {
       const mockLinks = [{ id: 10000, object: { url: 'https://example.com', title: 'Example' } }];
       client.clientV3.request.mockResolvedValue({ data: mockLinks });

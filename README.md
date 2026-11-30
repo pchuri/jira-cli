@@ -443,6 +443,26 @@ jira issue rl list PROJ-123
 jira issue rl add PROJ-123 --url https://example.com --title "Example"
 ```
 
+### Move Issues Through the Workflow
+
+Transitions go through Jira's workflow transition API, so workflow conditions, validators and post functions still apply.
+
+```bash
+# List the transitions currently available for an issue
+jira issue transitions PROJ-123
+
+# Same, as JSON
+jira issue transitions PROJ-123 --format json
+
+# Move an issue by destination status (case-insensitive; the transition name also works)
+jira issue transition PROJ-123 --to "In Progress"
+
+# Pick a specific transition by id (useful when several transitions lead to the same status)
+jira issue transition PROJ-123 --id 21
+```
+
+If the requested status is not reachable from the current one, or more than one transition leads to it, the command fails and lists the available transitions.
+
 ### Project Management
 
 ```bash
@@ -493,6 +513,8 @@ jira sprint list --board 123 --state active
 | `issue remote-link add <key>` | Add remote link to issue | **Required:** `--url <url>`, `--title <title>`<br>**Optional:** `--global-id <id>`, `--relationship <rel>`, `--summary <text>`, `--icon-url <url>`, `--icon-title <title>` |
 | `issue remote-link update <key> <linkId>` | Update an existing remote link | **At least one required:**<br>`--url <url>`, `--title <title>`, `--relationship <rel>`, `--summary <text>`, `--icon-url <url>`, `--icon-title <title>` |
 | `issue remote-link delete <key> <linkId>` | Delete remote link | **Required:** `--force` |
+| `issue transitions <key>` | List workflow transitions currently available for an issue | `--format <table\|json>` (default: table) |
+| `issue transition <key>` | Move an issue through its workflow | **One required:** `--to <status>` or `--id <transitionId>` |
 | `project list` | List all projects | `--type <type>`, `--category <category>` |
 | `project view <key>` | View project details | - |
 | `project components <key>` | List project components | - |
@@ -750,7 +772,7 @@ This project is licensed under the ISC License - see the [LICENSE](https://githu
 - [ ] Bulk operations
 - [ ] Integration with other Atlassian tools
 - [ ] Issue attachments management
-- [ ] Workflows and transitions
+- [x] Workflows and transitions
 - [ ] Custom fields support
 - [ ] Time tracking
 

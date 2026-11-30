@@ -442,6 +442,146 @@ describe('IssueCommand', () => {
     });
   });
 
+  describe('transition commands', () => {
+    let exitSpy;
+    const transitions = [
+      { id: '11', name: 'To Do', to: { name: 'To Do', statusCategory: { name: 'To Do' } } },
+      { id: '21', name: 'Start Progress', to: { name: 'In Progress', statusCategory: { name: 'In Progress' } } },
+      { id: '31', name: 'Done', to: { name: 'Done', statusCategory: { name: 'Done' } } }
+    ];
+
+    beforeEach(() => {
+      exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      exitSpy.mockRestore();
+    });
+
+    it('should register transitions and transition subcommands', () => {
+      const names = issueCommand.commands.map(cmd => cmd.name());
+      expect(names).toEqual(expect.arrayContaining(['transitions', 'transition']));
+    });
+
+    it('should list available transitions as a table', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue(transitions);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transitions', 'PROJ-123']);
+
+      expect(mockJiraClient.getTransitions).toHaveBeenCalledWith('PROJ-123');
+      const output = mockIOStreams.out.mock.calls.map(call => call[0]).join('\n');
+      expect(output).toContain('Start Progress');
+      expect(output).toContain('In Progress');
+      expect(exitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should list transitions as JSON', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue(transitions);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transitions', 'PROJ-123', '--format', 'json']);
+
+      expect(mockIOStreams.out).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(mockIOStreams.out.mock.calls[0][0])).toEqual(transitions);
+    });
+
+    it('should report when no transitions are available', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue([]);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transitions', 'PROJ-123']);
+
+      expect(mockIOStreams.info).toHaveBeenCalledWith(expect.stringContaining('No transitions'));
+    });
+
+    it('should reject an unknown output format', async () => {
+      await issueCommand.parseAsync(['node', 'jira', 'transitions', 'PROJ-123', '--format', 'xml']);
+
+      expect(mockJiraClient.getTransitions).not.toHaveBeenCalled();
+      expect(mockIOStreams.error).toHaveBeenCalledWith(expect.stringContaining('Invalid format'));
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should transition by destination status, case-insensitively', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue(transitions);
+      mockJiraClient.transitionIssue.mockResolvedValue(true);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transition', 'PROJ-123', '--to', 'in progress']);
+
+      expect(mockJiraClient.transitionIssue).toHaveBeenCalledWith('PROJ-123', '21');
+      expect(mockIOStreams.success).toHaveBeenCalledWith(expect.stringContaining('PROJ-123 moved to In Progress'));
+    });
+
+    it('should fall back to matching the transition name', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue(transitions);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transition', 'PROJ-123', '--to', 'Start Progress']);
+
+      expect(mockJiraClient.transitionIssue).toHaveBeenCalledWith('PROJ-123', '21');
+    });
+
+    it('should transition by id', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue(transitions);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transition', 'PROJ-123', '--id', '31']);
+
+      expect(mockJiraClient.transitionIssue).toHaveBeenCalledWith('PROJ-123', '31');
+    });
+
+    it('should fail clearly when the id is not available', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue(transitions);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transition', 'PROJ-123', '--id', '99']);
+
+      expect(mockJiraClient.transitionIssue).not.toHaveBeenCalled();
+      expect(mockIOStreams.error).toHaveBeenCalledWith(expect.stringContaining('Transition id "99" is not available'));
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should fail and list options when the status is unavailable', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue(transitions);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transition', 'PROJ-123', '--to', 'Blocked']);
+
+      expect(mockJiraClient.transitionIssue).not.toHaveBeenCalled();
+      const message = mockIOStreams.error.mock.calls[0][0];
+      expect(message).toContain('No available transition moves PROJ-123 to "Blocked"');
+      expect(message).toContain('21: Start Progress -> In Progress');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should refuse an ambiguous destination status and suggest --id', async () => {
+      mockJiraClient.getTransitions.mockResolvedValue([
+        { id: '41', name: 'Resolve', to: { name: 'Done' } },
+        { id: '51', name: 'Close', to: { name: 'Done' } }
+      ]);
+
+      await issueCommand.parseAsync(['node', 'jira', 'transition', 'PROJ-123', '--to', 'Done']);
+
+      expect(mockJiraClient.transitionIssue).not.toHaveBeenCalled();
+      const message = mockIOStreams.error.mock.calls[0][0];
+      expect(message).toContain('ambiguous');
+      expect(message).toContain('41: Resolve -> Done');
+      expect(message).toContain('51: Close -> Done');
+      expect(message).toContain('--id');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should require either --to or --id', async () => {
+      await issueCommand.parseAsync(['node', 'jira', 'transition', 'PROJ-123']);
+
+      expect(mockJiraClient.getTransitions).not.toHaveBeenCalled();
+      expect(mockIOStreams.error).toHaveBeenCalledWith(expect.stringContaining('Missing target'));
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should reject --to and --id together', async () => {
+      await issueCommand.parseAsync(['node', 'jira', 'transition', 'PROJ-123', '--to', 'Done', '--id', '31']);
+
+      expect(mockJiraClient.getTransitions).not.toHaveBeenCalled();
+      expect(mockIOStreams.error).toHaveBeenCalledWith(expect.stringContaining('either --to or --id'));
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+  });
+
   describe('list subcommand options', () => {
     let listCommand;
 
