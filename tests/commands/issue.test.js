@@ -642,6 +642,14 @@ describe('IssueCommand', () => {
       expect(exitSpy).toHaveBeenCalledWith(1);
     });
 
+    it('accepts a four-digit year below 100 for --due', async () => {
+      await issueCommand.parseAsync(['node', 'jira', 'edit', 'PROJ-123', '--due', '0099-12-31']);
+
+      expect(mockJiraClient.updateIssue).toHaveBeenCalledWith('PROJ-123', {
+        fields: { duedate: '0099-12-31' }
+      });
+    });
+
     it('rejects --due together with --clear-due', async () => {
       await issueCommand.parseAsync([
         'node', 'jira', 'edit', 'PROJ-123', '--due', '2026-12-31', '--clear-due'

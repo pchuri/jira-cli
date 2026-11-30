@@ -109,8 +109,11 @@ async function getIssue(client, io, issueKey, options = {}) {
 
 function parseDueDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
-  const date = match && new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  if (!date || date.toISOString().slice(0, 10) !== value) {
+  const date = new Date(0);
+  if (match) {
+    date.setUTCFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  }
+  if (!match || date.toISOString().slice(0, 10) !== value) {
     throw new Error(`Invalid --due value: ${JSON.stringify(value)}. Use a calendar date in YYYY-MM-DD format.`);
   }
   return value;
