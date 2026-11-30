@@ -1,3 +1,10 @@
+# [3.2.0](https://github.com/pchuri/jira-cli/compare/v3.1.0...v3.2.0) (2026-11-30)
+
+
+### Features
+
+* **issue:** add --due and --clear-due options ([#61](https://github.com/pchuri/jira-cli/issues/61)) ([a923aa9](https://github.com/pchuri/jira-cli/commit/a923aa9a09eb97a2d50caeb3158920760b8fa926))
+
 # [3.1.0](https://github.com/pchuri/jira-cli/compare/v3.0.5...v3.1.0) (2026-11-30)
 
 
