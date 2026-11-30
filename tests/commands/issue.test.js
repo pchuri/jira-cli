@@ -582,6 +582,119 @@ describe('IssueCommand', () => {
     });
   });
 
+  describe('due date options', () => {
+    let exitSpy;
+
+    beforeEach(() => {
+      exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
+      mockJiraClient.getIssue.mockResolvedValue({
+        key: 'PROJ-123',
+        fields: { summary: 'Existing summary', description: '', duedate: '2026-12-01' }
+      });
+      mockJiraClient.updateIssue.mockResolvedValue();
+      mockJiraClient.createIssue.mockResolvedValue({ key: 'PROJ-124' });
+      mockFactory.getConfig = jest.fn(() => ({ get: jest.fn(() => 'https://jira.example.com') }));
+    });
+
+    afterEach(() => {
+      exitSpy.mockRestore();
+    });
+
+    it('sets the due date on edit with --due', async () => {
+      await issueCommand.parseAsync(['node', 'jira', 'edit', 'PROJ-123', '--due', '2026-12-31']);
+
+      expect(mockJiraClient.updateIssue).toHaveBeenCalledWith('PROJ-123', {
+        fields: { duedate: '2026-12-31' }
+      });
+      expect(mockIOStreams.success).toHaveBeenCalledWith('Issue PROJ-123 updated successfully');
+    });
+
+    it('clears the due date on edit with --clear-due', async () => {
+      await issueCommand.parseAsync(['node', 'jira', 'edit', 'PROJ-123', '--clear-due']);
+
+      expect(mockJiraClient.updateIssue).toHaveBeenCalledWith('PROJ-123', {
+        fields: { duedate: null }
+      });
+    });
+
+    it('combines --due with other fields', async () => {
+      await issueCommand.parseAsync([
+        'node', 'jira', 'edit', 'PROJ-123', '--priority', 'High', '--due', '2027-01-15'
+      ]);
+
+      expect(mockJiraClient.updateIssue).toHaveBeenCalledWith('PROJ-123', {
+        fields: { priority: { name: 'High' }, duedate: '2027-01-15' }
+      });
+    });
+
+    it.each([
+      ['wrong format', '31-12-2026'],
+      ['missing zero padding', '2026-1-5'],
+      ['impossible date', '2026-02-30'],
+      ['free text', 'tomorrow']
+    ])('rejects an invalid --due value (%s)', async (_label, value) => {
+      await issueCommand.parseAsync(['node', 'jira', 'edit', 'PROJ-123', '--due', value]);
+
+      expect(mockJiraClient.updateIssue).not.toHaveBeenCalled();
+      expect(mockIOStreams.error).toHaveBeenCalledWith(
+        expect.stringContaining('Invalid --due value')
+      );
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('accepts a four-digit year below 100 for --due', async () => {
+      await issueCommand.parseAsync(['node', 'jira', 'edit', 'PROJ-123', '--due', '0099-12-31']);
+
+      expect(mockJiraClient.updateIssue).toHaveBeenCalledWith('PROJ-123', {
+        fields: { duedate: '0099-12-31' }
+      });
+    });
+
+    it('rejects --due together with --clear-due', async () => {
+      await issueCommand.parseAsync([
+        'node', 'jira', 'edit', 'PROJ-123', '--due', '2026-12-31', '--clear-due'
+      ]);
+
+      expect(mockJiraClient.getIssue).not.toHaveBeenCalled();
+      expect(mockJiraClient.updateIssue).not.toHaveBeenCalled();
+      expect(mockIOStreams.error).toHaveBeenCalledWith(
+        expect.stringContaining('Cannot use both --due and --clear-due')
+      );
+    });
+
+    it('still requires at least one field on edit', async () => {
+      await issueCommand.parseAsync(['node', 'jira', 'edit', 'PROJ-123']);
+
+      expect(mockJiraClient.updateIssue).not.toHaveBeenCalled();
+      expect(mockIOStreams.error).toHaveBeenCalledWith(
+        expect.stringContaining('At least one field must be specified')
+      );
+    });
+
+    it('sets the due date on create with --due', async () => {
+      await issueCommand.parseAsync([
+        'node', 'jira', 'create', '--project', 'PROJ', '--type', 'Task',
+        '--summary', 'New task', '--due', '2026-12-31'
+      ]);
+
+      expect(mockJiraClient.createIssue).toHaveBeenCalledWith({
+        fields: expect.objectContaining({ duedate: '2026-12-31' })
+      });
+    });
+
+    it('rejects an invalid --due value on create', async () => {
+      await issueCommand.parseAsync([
+        'node', 'jira', 'create', '--project', 'PROJ', '--type', 'Task',
+        '--summary', 'New task', '--due', '2026/12/31'
+      ]);
+
+      expect(mockJiraClient.createIssue).not.toHaveBeenCalled();
+      expect(mockIOStreams.error).toHaveBeenCalledWith(
+        expect.stringContaining('Invalid --due value')
+      );
+    });
+  });
+
   describe('list subcommand options', () => {
     let listCommand;
 

@@ -107,6 +107,18 @@ async function getIssue(client, io, issueKey, options = {}) {
   }
 }
 
+function parseDueDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+  const date = new Date(0);
+  if (match) {
+    date.setUTCFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  }
+  if (!match || date.toISOString().slice(0, 10) !== value) {
+    throw new Error(`Invalid --due value: ${JSON.stringify(value)}. Use a calendar date in YYYY-MM-DD format.`);
+  }
+  return value;
+}
+
 async function createIssue(client, io, factory, options = {}) {
   const config = factory.getConfig();
 
@@ -122,11 +134,14 @@ async function createIssue(client, io, factory, options = {}) {
       '  --description <TEXT>    Issue description\n' +
       '  --description-file <PATH>  Read description from file\n' +
       '  --assignee <USER>       Assignee username\n' +
-      '  --priority <PRIORITY>   Priority level\n\n' +
+      '  --priority <PRIORITY>   Priority level\n' +
+      '  --due <YYYY-MM-DD>      Due date\n\n' +
       'Example:\n' +
       '  jira issue create --project TEST --type Bug --summary "Login fails"'
     );
   }
+
+  const dueDate = options.due !== undefined ? parseDueDate(options.due) : undefined;
 
   let description = '';
   if (options.description && options.descriptionFile) {
@@ -156,6 +171,10 @@ async function createIssue(client, io, factory, options = {}) {
     issueData.fields.priority = { name: options.priority };
   }
 
+  if (dueDate) {
+    issueData.fields.duedate = dueDate;
+  }
+
   const spinner = io.spinner('Creating issue...');
   const result = await client.createIssue(issueData);
   spinner.stop();
@@ -166,7 +185,8 @@ async function createIssue(client, io, factory, options = {}) {
 
 async function updateIssue(client, io, issueKey, options = {}) {
   if (!options.summary && !options.description && !options.descriptionFile &&
-      !options.assignee && !options.priority) {
+      !options.assignee && !options.priority &&
+      options.due === undefined && !options.clearDue) {
     throw new Error(
       'At least one field must be specified for update.\n\n' +
       'Usage: jira issue edit <KEY> [options]\n\n' +
@@ -175,12 +195,20 @@ async function updateIssue(client, io, issueKey, options = {}) {
       '  --description <TEXT>      New description\n' +
       '  --description-file <PATH> Read description from file\n' +
       '  --assignee <USER>         New assignee\n' +
-      '  --priority <PRIORITY>     New priority\n\n' +
+      '  --priority <PRIORITY>     New priority\n' +
+      '  --due <YYYY-MM-DD>        New due date\n' +
+      '  --clear-due               Remove the due date\n\n' +
       'Example:\n' +
       '  jira issue edit PROJ-123 --summary "Updated summary"\n' +
-      '  jira issue edit PROJ-123 --description-file ./updated-spec.md'
+      '  jira issue edit PROJ-123 --description-file ./updated-spec.md\n' +
+      '  jira issue edit PROJ-123 --due 2026-12-31'
     );
   }
+
+  if (options.due !== undefined && options.clearDue) {
+    throw new Error('Cannot use both --due and --clear-due. Please use only one.');
+  }
+  const dueDate = options.due !== undefined ? parseDueDate(options.due) : undefined;
 
   const spinner = io.spinner(`Loading issue ${issueKey}...`);
   const issue = await client.getIssue(issueKey);
@@ -219,6 +247,14 @@ async function updateIssue(client, io, issueKey, options = {}) {
 
   if (options.priority) {
     updateData.fields.priority = { name: options.priority };
+    hasChanges = true;
+  }
+
+  if (dueDate) {
+    updateData.fields.duedate = dueDate;
+    hasChanges = true;
+  } else if (options.clearDue) {
+    updateData.fields.duedate = null;
     hasChanges = true;
   }
 
@@ -339,6 +375,7 @@ function register(command, factory) {
     .option('--description-file <path>', 'read description from file (optional)')
     .option('--assignee <assignee>', 'assignee username')
     .option('--priority <priority>', 'priority (e.g., High, Medium, Low)')
+    .option('--due <date>', 'due date (YYYY-MM-DD)')
     .action(async (options) => {
       const io = factory.getIOStreams();
       const client = await factory.getJiraClient();
@@ -353,13 +390,19 @@ function register(command, factory) {
 
   command
     .command('edit <key>')
-    .description('edit issue')
+    .description('edit issue\n\n' +
+      'Examples:\n' +
+      '  $ jira issue edit PROJ-123 --summary="Updated summary"\n' +
+      '  $ jira issue edit PROJ-123 --due=2026-12-31      # Set due date\n' +
+      '  $ jira issue edit PROJ-123 --clear-due           # Remove due date')
     .alias('update')
     .option('--summary <summary>', 'new summary')
     .option('--description <description>', 'new description')
     .option('--description-file <path>', 'read description from file')
     .option('--assignee <assignee>', 'new assignee')
     .option('--priority <priority>', 'new priority')
+    .option('--due <date>', 'new due date (YYYY-MM-DD)')
+    .option('--clear-due', 'remove the due date')
     .action(async (key, options) => {
       const io = factory.getIOStreams();
       const client = await factory.getJiraClient();

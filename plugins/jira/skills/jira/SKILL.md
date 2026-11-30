@@ -240,7 +240,7 @@ jira issue view PROJ-123 --format markdown --output ./issue.md
 Create a new issue.
 
 ```sh
-jira issue create --project <project> --type <type> --summary <summary> [--description <text>] [--description-file <path>] [--assignee <assignee>] [--priority <priority>]
+jira issue create --project <project> --type <type> --summary <summary> [--description <text>] [--description-file <path>] [--assignee <assignee>] [--priority <priority>] [--due <YYYY-MM-DD>]
 ```
 
 Important options:
@@ -254,6 +254,7 @@ Important options:
 | `--description-file <path>` | File-backed multiline description |
 | `--assignee <assignee>` | Initial assignee |
 | `--priority <priority>` | Initial priority |
+| `--due <YYYY-MM-DD>` | Initial due date |
 
 ```sh
 jira issue create --project PROJ --type Bug --summary "Login fails"
@@ -265,12 +266,16 @@ jira issue create --project PROJ --type Story --summary "Add dashboard" --descri
 Update an existing issue.
 
 ```sh
-jira issue edit <key> [--summary <summary>] [--description <text>] [--description-file <path>] [--assignee <assignee>] [--priority <priority>]
+jira issue edit <key> [--summary <summary>] [--description <text>] [--description-file <path>] [--assignee <assignee>] [--priority <priority>] [--due <YYYY-MM-DD> | --clear-due]
 ```
+
+At least one field option is required. `--due` sets the due date (strict `YYYY-MM-DD`); `--clear-due` removes it. The two cannot be combined.
 
 ```sh
 jira issue edit PROJ-123 --summary "Updated summary"
 jira issue edit PROJ-123 --description-file ./new-description.md
+jira issue edit PROJ-123 --due 2026-12-31
+jira issue edit PROJ-123 --clear-due
 ```
 
 ### `issue delete <key>`
