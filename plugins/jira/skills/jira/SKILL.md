@@ -392,6 +392,32 @@ Delete a remote link.
 jira issue remote-link delete <key> <linkId> --force
 ```
 
+### `issue transitions <key>`
+
+List the workflow transitions currently available for an issue.
+
+```sh
+jira issue transitions <key> [--format table|json]
+```
+
+### `issue transition <key>`
+
+Move an issue through its workflow via the transition API (workflow rules still apply). Pass exactly one of `--to` or `--id`.
+
+```sh
+jira issue transition <key> (--to <status> | --id <transitionId>)
+```
+
+| Option | Description |
+|---|---|
+| `--to <status>` | Destination status, case-insensitive; the transition name is accepted as a fallback |
+| `--id <id>` | Transition id from `jira issue transitions <key>`; use it when `--to` is ambiguous |
+
+```sh
+jira issue transition PROJ-123 --to "In Progress"
+jira issue transition PROJ-123 --id 21
+```
+
 ### `project`
 
 List projects by default, or fetch a project directly with `--get`.

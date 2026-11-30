@@ -43,7 +43,8 @@ describe('Jira REST write contracts', () => {
     ['comment edit', 'PUT', '/issue/TEST-1/comment/10000', client => client.updateComment('TEST-1', '10000', 'Updated')],
     ['comment delete', 'DELETE', '/issue/TEST-1/comment/10000', client => client.deleteComment('TEST-1', '10000')],
     ['remote link edit', 'PUT', '/issue/TEST-1/remotelink/10000', client => client.updateRemoteLink('TEST-1', '10000', { object: { title: 'Updated' } })],
-    ['remote link delete', 'DELETE', '/issue/TEST-1/remotelink/10000', client => client.deleteRemoteLink('TEST-1', '10000')]
+    ['remote link delete', 'DELETE', '/issue/TEST-1/remotelink/10000', client => client.deleteRemoteLink('TEST-1', '10000')],
+    ['issue transition', 'POST', '/issue/TEST-1/transitions', client => client.transitionIssue('TEST-1', '21')]
   ];
 
   describe.each([2, 3])('auto mode currently using v%i', version => {
