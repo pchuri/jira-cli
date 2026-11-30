@@ -335,7 +335,7 @@ jira issue create --project PROJ --type Story --summary "Add feature" --descript
 # With all options
 jira issue create --project PROJ --type Bug --summary "Critical bug" \
                   --description "Details here" \
-                  --assignee john.doe --priority High
+                  --assignee john.doe --priority High --due 2026-12-31
 ```
 
 ### Update an Existing Issue
@@ -352,6 +352,12 @@ jira issue edit PROJ-123 --description "Updated description"
 
 # Update description from file
 jira issue edit PROJ-123 --description-file ./updated-spec.md
+
+# Set the due date (YYYY-MM-DD)
+jira issue edit PROJ-123 --due 2026-12-31
+
+# Remove the due date
+jira issue edit PROJ-123 --clear-due
 ```
 
 ### Search Issues
@@ -502,8 +508,8 @@ jira sprint list --board 123 --state active
 | `profile remove <name>` | Remove a profile | Refuses to remove the last remaining one |
 | `issue view <key>` | View issue details (alias: show) | `--format <terminal\|markdown>`, `--output <path>` |
 | `issue list` | List issues | `--project <key>`, `--assignee <user>`, `--reporter <user>`, `--status <status>`, `--type <type>`, `--priority <level>`, `--created <date>`, `--updated <date>`, `--jql <query>`, `--limit <number>` |
-| `issue create` | Create new issue | **Required:** `--project <key>`, `--type <type>`, `--summary <text>`<br>**Optional:** `--description <text>`, `--description-file <path>`, `--assignee <user>`, `--priority <level>` |
-| `issue edit <key>` | Edit an existing issue (alias: update) | **At least one required:**<br>`--summary <text>`, `--description <text>`, `--description-file <path>`, `--assignee <user>`, `--priority <level>` |
+| `issue create` | Create new issue | **Required:** `--project <key>`, `--type <type>`, `--summary <text>`<br>**Optional:** `--description <text>`, `--description-file <path>`, `--assignee <user>`, `--priority <level>`, `--due <YYYY-MM-DD>` |
+| `issue edit <key>` | Edit an existing issue (alias: update) | **At least one required:**<br>`--summary <text>`, `--description <text>`, `--description-file <path>`, `--assignee <user>`, `--priority <level>`, `--due <YYYY-MM-DD>`, `--clear-due` (`--due` and `--clear-due` are mutually exclusive) |
 | `issue delete <key>` | Delete issue | **Required:** `--force` |
 | `issue comment add <key> [text]` | Add comment to issue (alias: c) | `[text]` or `--file <path>`<br>**Optional:** `--internal` |
 | `issue comment list <key>` | List comments on issue | `--format <table\|json>` (default: table) |
