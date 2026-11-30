@@ -1,3 +1,10 @@
+## [3.0.5](https://github.com/pchuri/jira-cli/compare/v3.0.4...v3.0.5) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** bump follow-redirects to 1.16.3 for GHSA-mrwp-f3q8-3g9p ([56e88c3](https://github.com/pchuri/jira-cli/commit/56e88c38e2f726f20cbab6abaed0a21d52d39968))
+
 ## [3.0.4](https://github.com/pchuri/jira-cli/compare/v3.0.3...v3.0.4) (2026-10-18)
 
 
