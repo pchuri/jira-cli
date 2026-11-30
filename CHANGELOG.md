@@ -1,3 +1,15 @@
+# [3.1.0](https://github.com/pchuri/jira-cli/compare/v3.0.5...v3.1.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** bump follow-redirects to 1.16.3 for GHSA-mrwp-f3q8-3g9p ([bd3d3be](https://github.com/pchuri/jira-cli/commit/bd3d3beaf86eea35a4d87896a74e69cdc2be6a92))
+
+
+### Features
+
+* **issue:** add commands to list and execute workflow transitions ([ec5178e](https://github.com/pchuri/jira-cli/commit/ec5178ea392850fa3e4e1fd3eace345cdf87618d)), closes [#58](https://github.com/pchuri/jira-cli/issues/58)
+
 ## [3.0.5](https://github.com/pchuri/jira-cli/compare/v3.0.4...v3.0.5) (2026-11-30)
 
 
