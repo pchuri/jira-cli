@@ -14,6 +14,23 @@ describe('JiraClient', () => {
     client = new JiraClient(mockConfig);
   });
 
+  describe('assigneeField', () => {
+    test.each([2, 3])('uses accountId on hosted Cloud with REST v%i', async apiVersion => {
+      const cloud = new JiraClient({ ...mockConfig, apiVersion });
+      await expect(cloud.assigneeField('abc:123')).resolves.toEqual({ accountId: 'abc:123' });
+    });
+
+    test.each(['Cloud', 'Data Center', 'Server'])('detects %s on custom domains', async deploymentType => {
+      const jira = new JiraClient({ ...mockConfig, server: 'https://jira.example.org' });
+      jira.clientV2.get = jest.fn().mockResolvedValue({ data: { deploymentType } });
+      const expected = deploymentType === 'Cloud' ? { accountId: 'abc:123' } : { name: 'abc:123' };
+      await expect(jira.assigneeField('abc:123')).resolves.toEqual(expected);
+      await jira.assigneeField('another-user');
+      expect(jira.clientV2.get).toHaveBeenCalledWith('/serverInfo');
+      expect(jira.clientV2.get).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('constructor', () => {
     test('should create client with correct config', () => {
       expect(client.config).toEqual(mockConfig);

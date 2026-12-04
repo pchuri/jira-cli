@@ -59,6 +59,21 @@ describe('IssueCommand', () => {
     issueCommand = createIssueCommand(mockFactory);
   });
 
+  it.each(['create', 'edit'])('uses the deployment-specific assignee on %s', async action => {
+    const accountId = 'abc:123';
+    const field = { accountId };
+    mockJiraClient.assigneeField = jest.fn().mockResolvedValue(field);
+    mockFactory.getConfig = () => ({ get: () => 'https://test.atlassian.net' });
+    mockJiraClient.createIssue.mockResolvedValue({ key: 'TEST-1' });
+    mockJiraClient.getIssue.mockResolvedValue({ key: 'TEST-1', fields: { summary: 'Test' } });
+    const args = action === 'create' ? ['--project', 'TEST', '--type', 'Task', '--summary', 'Test'] : ['TEST-1'];
+    await issueCommand.parseAsync([action, ...args, '--assignee', accountId], { from: 'user' });
+    expect(mockJiraClient.assigneeField).toHaveBeenCalledWith(accountId);
+    const payload = expect.objectContaining({ fields: expect.objectContaining({ assignee: field }) });
+    if (action === 'create') expect(mockJiraClient.createIssue).toHaveBeenCalledWith(payload);
+    else expect(mockJiraClient.updateIssue).toHaveBeenCalledWith('TEST-1', payload);
+  });
+
   describe('command structure', () => {
     it('should create issue command', () => {
       expect(issueCommand.name()).toBe('issue');

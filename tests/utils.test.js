@@ -344,11 +344,11 @@ describe('Utils', () => {
       expect(jql).toBe('assignee = currentUser()');
     });
 
-    it('should build JQL with specific user assignee', () => {
-      const options = { assignee: 'john.doe' };
+    it.each(['john.doe', 'abc:123'])('should build JQL with assignee %s', assignee => {
+      const options = { assignee };
       const jql = Utils.buildJQL(options);
 
-      expect(jql).toBe('assignee = "john.doe"');
+      expect(jql).toBe(`assignee = "${assignee}"`);
     });
 
     it('should build JQL with status filter', () => {

@@ -30,14 +30,15 @@ jira issue
 # List issues for specific project
 jira issue --list --project MYPROJ
 
-# List issues assigned to you
-jira issue --list --assignee john.doe
+# Set ASSIGNEE to a Cloud account ID or a Server/Data Center username.
+# List issues assigned to a specific user
+jira issue --list --assignee "$ASSIGNEE"
 
 # List issues by status
 jira issue --list --status "In Progress"
 
 # Combine filters
-jira issue --list --project MYPROJ --assignee john.doe --status "To Do"
+jira issue --list --project MYPROJ --assignee "$ASSIGNEE" --status "To Do"
 ```
 
 #### Working with Specific Issues
@@ -95,11 +96,11 @@ jira sprint --active --board 42
 # daily-standup.sh - Prepare for daily standup
 
 echo "=== Your Issues for Today ==="
-jira issue --list --assignee $(whoami) --status "In Progress"
+jira issue --list --assignee currentUser --status "In Progress"
 
 echo ""
 echo "=== Recent Updates ==="
-jira issue --list --assignee $(whoami) | head -5
+jira issue --list --assignee currentUser | head -5
 
 echo ""
 echo "=== Active Sprints ==="
@@ -155,7 +156,7 @@ if ! grep -qE "$commit_regex" "$1"; then
     echo "Format: MYPROJ-123: Your commit message"
     echo ""
     echo "Recent issues you might be working on:"
-    jira issue --list --assignee $(whoami) --status "In Progress" | head -3
+    jira issue --list --assignee currentUser --status "In Progress" | head -3
     exit 1
 fi
 
@@ -180,10 +181,10 @@ fi
 SLACK_WEBHOOK="https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
 
 # Get today's completed issues
-completed_issues=$(jira issue --list --assignee $(whoami) --status "Done" | wc -l)
+completed_issues=$(jira issue --list --assignee currentUser --status "Done" | wc -l)
 
 # Get issues in progress
-in_progress=$(jira issue --list --assignee $(whoami) --status "In Progress" | wc -l)
+in_progress=$(jira issue --list --assignee currentUser --status "In Progress" | wc -l)
 
 # Send to Slack
 curl -X POST -H 'Content-type: application/json' \
@@ -206,8 +207,8 @@ alias js='jira sprint'
 alias jsa='jira sprint --active'
 
 # Personal workflow aliases
-alias my-issues='jira issue --list --assignee $(whoami)'
-alias my-active='jira issue --list --assignee $(whoami) --status "In Progress"'
+alias my-issues='jira issue --list --assignee currentUser'
+alias my-active='jira issue --list --assignee currentUser --status "In Progress"'
 alias team-sprint='jira sprint --active --board 42'
 ```
 
