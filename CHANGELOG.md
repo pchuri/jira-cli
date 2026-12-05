@@ -1,3 +1,10 @@
+## [3.2.1](https://github.com/pchuri/jira-cli/compare/v3.2.0...v3.2.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **issue:** use account IDs for Jira Cloud assignees ([9b9dd4b](https://github.com/pchuri/jira-cli/commit/9b9dd4b98e8a700bcf237181637ca60ce661a05b))
+
 # [3.2.0](https://github.com/pchuri/jira-cli/compare/v3.1.0...v3.2.0) (2026-11-30)
 
 
