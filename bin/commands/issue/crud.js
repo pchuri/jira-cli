@@ -133,7 +133,7 @@ async function createIssue(client, io, factory, options = {}) {
       'Optional:\n' +
       '  --description <TEXT>    Issue description\n' +
       '  --description-file <PATH>  Read description from file\n' +
-      '  --assignee <USER>       Assignee username\n' +
+      '  --assignee <USER>       Cloud account ID or Server/Data Center username\n' +
       '  --priority <PRIORITY>   Priority level\n' +
       '  --due <YYYY-MM-DD>      Due date\n\n' +
       'Example:\n' +
@@ -164,7 +164,7 @@ async function createIssue(client, io, factory, options = {}) {
   };
 
   if (options.assignee) {
-    issueData.fields.assignee = { name: options.assignee };
+    issueData.fields.assignee = await client.assigneeField(options.assignee);
   }
 
   if (options.priority) {
@@ -194,7 +194,7 @@ async function updateIssue(client, io, issueKey, options = {}) {
       '  --summary <TEXT>          New summary\n' +
       '  --description <TEXT>      New description\n' +
       '  --description-file <PATH> Read description from file\n' +
-      '  --assignee <USER>         New assignee\n' +
+      '  --assignee <USER>         Cloud account ID or Server/Data Center username\n' +
       '  --priority <PRIORITY>     New priority\n' +
       '  --due <YYYY-MM-DD>        New due date\n' +
       '  --clear-due               Remove the due date\n\n' +
@@ -241,7 +241,7 @@ async function updateIssue(client, io, issueKey, options = {}) {
   }
 
   if (options.assignee) {
-    updateData.fields.assignee = { name: options.assignee };
+    updateData.fields.assignee = await client.assigneeField(options.assignee);
     hasChanges = true;
   }
 
@@ -307,7 +307,7 @@ function register(command, factory) {
       '  $ jira issue list --start-at=20               # Next page (Server/Data Center)')
     .alias('ls')
     .option('--project <project>', 'filter by project key')
-    .option('--assignee <assignee>', 'filter by assignee (use "currentUser" for yourself)')
+    .option('--assignee <assignee>', 'filter by Cloud account ID or Server/Data Center username (use "currentUser" for yourself)')
     .option('--status <status>', 'filter by status (e.g., Open, In Progress)')
     .option('--type <type>', 'filter by issue type (e.g., Bug, Story)')
     .option('--reporter <reporter>', 'filter by reporter (use "currentUser" for yourself)')
@@ -363,7 +363,7 @@ function register(command, factory) {
       '  $ jira issue create --project=PROJ --type=Story \\\n' +
       '                      --summary="Add user profile page" \\\n' +
       '                      --description="Users need a profile page to manage settings" \\\n' +
-      '                      --assignee=john.doe --priority=High\n' +
+      '                      --assignee="$ASSIGNEE" --priority=High\n' +
       '  $ jira issue create --project=PROJ --type=Story \\\n' +
       '                      --summary="Add feature" \\\n' +
       '                      --description-file=./feature-spec.md')
@@ -373,7 +373,7 @@ function register(command, factory) {
     .option('--summary <summary>', 'issue summary (required)')
     .option('--description <description>', 'issue description (optional)')
     .option('--description-file <path>', 'read description from file (optional)')
-    .option('--assignee <assignee>', 'assignee username')
+    .option('--assignee <assignee>', 'Cloud account ID or Server/Data Center username')
     .option('--priority <priority>', 'priority (e.g., High, Medium, Low)')
     .option('--due <date>', 'due date (YYYY-MM-DD)')
     .action(async (options) => {
@@ -399,7 +399,7 @@ function register(command, factory) {
     .option('--summary <summary>', 'new summary')
     .option('--description <description>', 'new description')
     .option('--description-file <path>', 'read description from file')
-    .option('--assignee <assignee>', 'new assignee')
+    .option('--assignee <assignee>', 'Cloud account ID or Server/Data Center username')
     .option('--priority <priority>', 'new priority')
     .option('--due <date>', 'new due date (YYYY-MM-DD)')
     .option('--clear-due', 'remove the due date')

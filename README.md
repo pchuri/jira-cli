@@ -310,14 +310,15 @@ jira issue --list
 # Filter by project
 jira issue --list --project PROJ
 
+# Set ASSIGNEE to a Cloud account ID or a Server/Data Center username.
 # Filter by assignee
-jira issue --list --assignee john.doe
+jira issue --list --assignee "$ASSIGNEE"
 
 # Filter by status
 jira issue --list --status "In Progress"
 
 # Combine filters
-jira issue --list --project PROJ --assignee john.doe --status "To Do"
+jira issue --list --project PROJ --assignee "$ASSIGNEE" --status "To Do"
 ```
 
 ### Create a New Issue
@@ -335,7 +336,7 @@ jira issue create --project PROJ --type Story --summary "Add feature" --descript
 # With all options
 jira issue create --project PROJ --type Bug --summary "Critical bug" \
                   --description "Details here" \
-                  --assignee john.doe --priority High --due 2026-12-31
+                  --assignee "$ASSIGNEE" --priority High --due 2026-12-31
 ```
 
 ### Update an Existing Issue
@@ -345,7 +346,7 @@ jira issue create --project PROJ --type Bug --summary "Critical bug" \
 jira issue edit PROJ-123 --summary "Updated summary"
 
 # Update specific fields
-jira issue edit PROJ-123 --assignee john.doe --priority High
+jira issue edit PROJ-123 --assignee "$ASSIGNEE" --priority High
 
 # Update description
 jira issue edit PROJ-123 --description "Updated description"

@@ -78,7 +78,7 @@ jira issue edit PROJ-123
 # Update specific fields
 jira issue edit PROJ-123 --summary "New summary"
 jira issue edit PROJ-123 --description-file ./updated-spec.md
-jira issue edit PROJ-123 --assignee john.doe --priority High
+jira issue edit PROJ-123 --assignee "$ASSIGNEE" --priority High
 ```
 
 ### 4. Deleting Issues

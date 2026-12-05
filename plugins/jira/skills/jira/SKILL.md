@@ -201,7 +201,7 @@ Important options:
 | Option | Description |
 |---|---|
 | `--project <project>` | Filter by project key |
-| `--assignee <assignee>` | Filter by assignee, including `currentUser` |
+| `--assignee <assignee>` | Filter by Cloud account ID or Server/Data Center username, including `currentUser` |
 | `--status <status>` | Filter by status |
 | `--type <type>` | Filter by issue type |
 | `--reporter <reporter>` | Filter by reporter |
@@ -252,7 +252,7 @@ Important options:
 | `--summary <summary>` | Required summary |
 | `--description <text>` | Inline description |
 | `--description-file <path>` | File-backed multiline description |
-| `--assignee <assignee>` | Initial assignee |
+| `--assignee <assignee>` | Cloud account ID or Server/Data Center username |
 | `--priority <priority>` | Initial priority |
 | `--due <YYYY-MM-DD>` | Initial due date |
 

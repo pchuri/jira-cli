@@ -79,7 +79,7 @@ Analytics and reporting functionality.
 #### Methods
 
 - `getProjectStats(projectKey, options)` - Get project statistics
-- `getUserWorkload(username)` - Get user workload statistics
+- `getUserWorkload(identifier)` - Get workload by Cloud account ID or Server/Data Center username
 - `displayProjectStats(projectKey, stats)` - Display project stats
 - `displayUserWorkload(username, stats)` - Display user workload
 
