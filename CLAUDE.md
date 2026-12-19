@@ -128,7 +128,8 @@ All commits must follow [Conventional Commits](https://www.conventionalcommits.o
 - Merge to `main` triggers semantic-release
 - Version bumped automatically based on commit types
 - Changelog generated from commit messages
-- NPM publish automated via GitHub Actions
+- NPM publish automated via GitHub Actions with npm trusted publishing (OIDC, no npm token).
+  The trusted publisher on npmjs.com points at `release.yml`, so update it there if the file is renamed
 
 ### Manual Release Fallback
 See AGENTS.md for emergency release procedures if automation fails.
