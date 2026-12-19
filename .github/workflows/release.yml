@@ -10,7 +10,7 @@ permissions:
   contents: write # Required for creating releases and pushing tags
   issues: write # Required for semantic-release to create issues on failure
   pull-requests: write # Required for semantic-release to comment on PRs
-  id-token: write # Required for NPM provenance
+  id-token: write # Required for npm trusted publishing (OIDC) and provenance
 
 jobs:
   release:
@@ -23,10 +23,11 @@ jobs:
         fetch-depth: 0
         persist-credentials: false
 
-    - name: Use Node.js 20.x
+    # semantic-release 25 needs Node.js 22.14+ or 24.10+
+    - name: Use Node.js 24.x
       uses: actions/setup-node@v5
       with:
-        node-version: 20.x
+        node-version: 24.x
         cache: 'npm'
     
     - name: Install dependencies
@@ -41,9 +42,10 @@ jobs:
     - name: Run security audit (prod deps)
       run: npm audit --audit-level=high --omit=dev
     
+    # Publishes through npm trusted publishing, so no npm token is needed.
+    # The trusted publisher on npmjs.com must match this repository and file name.
     - name: Release
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         HUSKY: 0 # Disable husky hooks for automated semantic-release commits
       run: npx semantic-release
